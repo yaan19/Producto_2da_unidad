@@ -16,7 +16,7 @@ El sistema permite evaluar, simular visualmente en matriz y gestionar escenarios
 
 ## Enlace al Informe Colaborativo
 
-* **Informe Final (Google Docs):** `Pegar aquí el enlace público de Google Docs con permisos de Editor`
+* **Informe Final (Google Docs):** `https://docs.google.com/document/d/1PCK1i0hhuM1X95qW3GI7MZsCpcmEPFXlsK7kxPRquXM/edit?usp=sharing`
 
 ---
 
