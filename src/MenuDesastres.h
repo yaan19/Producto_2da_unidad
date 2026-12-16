@@ -6,7 +6,7 @@
 // Clase de interfaz de usuario asociada a GestorRiesgos
 class MenuDesastres {
 private:
-    GestorRiesgos& gestor; // Asociación con el gestor de persistencia y simulaciones
+    GestorRiesgos& gestor; // AsociaciÃ³n con el gestor de persistencia y simulaciones
 
     void mostrarPantallaInicio() const;
     void flujoNuevaSimulacion();
