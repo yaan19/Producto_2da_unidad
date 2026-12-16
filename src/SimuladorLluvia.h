@@ -2,18 +2,16 @@
 #define SIMULADOR_LLUVIA_H
 
 #include "SimuladorDesastre.h"
-#include <string>
-#include <vector>
 
 struct DatosSueloHidrico {
-    std::string nombre;
-    std::string descripcion;
+    string nombre;
+    string descripcion;
     double absorcionPorHora;
 };
 
 struct PerfilRelieve {
-    std::string nombre;
-    std::string descripcion;
+    string nombre;
+    string descripcion;
 };
 
 class SimuladorLluvia : public SimuladorDesastre {
@@ -29,23 +27,32 @@ private:
 
     int probLluvia;
     int nivelLluvia;
-    std::string textoIntensidadLluvia;
-    std::string diagnostico;
+    double indiceInundacion;
+    string textoIntensidadLluvia;
 
-    std::vector<int> alturaTerreno;
-    std::vector<int> aguaAcumulada;
+    vector<int> alturaTerreno;
+    vector<int> aguaAcumulada;
     int colCasa;
     bool casaInundada;
     bool alertaEscorrentiaLadera;
 
+    void inicializarTablas();
     void construirPerfilTopografico();
 
 public:
     SimuladorLluvia();
-    void pedirDatosUsuario() override;
-    void calcularEscenario() override;
-    void simularEnMatriz() override;
-    void mostrarRecomendaciones() override;
+    SimuladorLluvia(int id, const string& loc, int suelo, int relieve, int hum, int nub, int horaIni);
+
+    void pedirDatosUsuario();
+    void editarParametros();
+    void recalcularSilencioso();
+    void calcularEscenario();
+    void simularEnMatriz();
+    void mostrarRecomendaciones() const;
+    string serializarArchivo() const;
+    string obtenerResumenDetalle() const;
+
+    static SimuladorLluvia* deserializar(const vector<string>& tokens);
 };
 
 #endif

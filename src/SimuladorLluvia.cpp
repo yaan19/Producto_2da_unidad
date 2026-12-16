@@ -1,13 +1,12 @@
 #include "SimuladorLluvia.h"
 #include "ConsolaVisual.h"
-#include "Utilidades.h"
 #include <iostream>
+#include <sstream>
+#include <iomanip>
 #include <cstdlib>
 #include <algorithm>
 
-using namespace std;
-
-SimuladorLluvia::SimuladorLluvia() : SimuladorDesastre(12, 32) {
+void SimuladorLluvia::inicializarTablas() {
     suelos[0].nombre = "Suelo Arenoso";
     suelos[0].descripcion = "Arena o tierra suelta; filtra el agua muy rápido y casi no forma charcos.";
     suelos[0].absorcionPorHora = 0.82;
@@ -35,11 +34,31 @@ SimuladorLluvia::SimuladorLluvia() : SimuladorDesastre(12, 32) {
 
     relieves[3].nombre = "Cuenca Baja / Hondonada o Quebrada";
     relieves[3].descripcion = "Zona hundida o parte baja donde se junta toda el agua de las zonas altas.";
+}
 
+SimuladorLluvia::SimuladorLluvia()
+    : SimuladorDesastre(12, 32, "LLUVIA"), tipoSuelo(1), tipoRelieve(2),
+      humedad(60), nubosidad(50), horaInicio(15), probLluvia(55), nivelLluvia(1),
+      indiceInundacion(0.0), colCasa(16), casaInundada(false), alertaEscorrentiaLadera(false) {
+    inicializarTablas();
     alturaTerreno.assign(columnas, 2);
     aguaAcumulada.assign(columnas, 0);
-    casaInundada = false;
-    alertaEscorrentiaLadera = false;
+}
+
+SimuladorLluvia::SimuladorLluvia(int id, const string& loc, int suelo, int relieve, int hum, int nub, int horaIni)
+    : SimuladorDesastre(12, 32, "LLUVIA") {
+    inicializarTablas();
+    alturaTerreno.assign(columnas, 2);
+    aguaAcumulada.assign(columnas, 0);
+
+    idSimulacion = id;
+    localidad = loc;
+    tipoSuelo = max(0, min(3, suelo));
+    tipoRelieve = max(0, min(3, relieve));
+    humedad = hum;
+    nubosidad = nub;
+    horaInicio = horaIni;
+    recalcularSilencioso();
 }
 
 void SimuladorLluvia::pedirDatosUsuario() {
@@ -49,7 +68,9 @@ void SimuladorLluvia::pedirDatosUsuario() {
     cout << "=================================================================\n\n";
     ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
 
-    cout << "1) Tipo de suelo predominante en su zona:\n";
+    localidad = leerTextoNoVacio("0) Nombre de la localidad o sector evaluado (ej. Alto de la Alianza): ");
+
+    cout << "\n1) Tipo de suelo predominante en su zona:\n";
     for (int i = 0; i < 4; ++i) {
         ConsolaVisual::fijarColor(ConsolaVisual::BLANCO);
         cout << "   " << (i + 1) << ". " << suelos[i].nombre << "\n";
@@ -70,22 +91,30 @@ void SimuladorLluvia::pedirDatosUsuario() {
     tipoRelieve = leerEntero("   Seleccione relieve (1-4): ", 1, 4) - 1;
 
     cout << "\n3) Humedad relativa del ambiente (10% a 100%):\n";
-    ConsolaVisual::fijarColor(ConsolaVisual::GRIS_OSCURO);
-    cout << "   [Guía: <40% = aire seco | 50-70% = normal | >80% = aire muy cargado/bochornoso]\n";
-    ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
     humedad = leerEntero("   Ingrese porcentaje de humedad: ", 10, 100);
 
     cout << "\n4) Nubosidad oscura en el cielo (0% a 100%):\n";
-    ConsolaVisual::fijarColor(ConsolaVisual::GRIS_OSCURO);
-    cout << "   [Guía: Cantidad de nubes grises/cargadas. >70% indica alta probabilidad de lluvia]\n";
-    ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
     nubosidad = leerEntero("   Ingrese porcentaje de nubes oscuras: ", 0, 100);
 
     cout << "\n5) Hora actual de inicio del pronóstico (0 a 23h):\n";
-    ConsolaVisual::fijarColor(ConsolaVisual::GRIS_OSCURO);
-    cout << "   [Guía: Formato 24h (ej. 15 = 03:00 PM). Se simularán las próximas 8 horas de lluvia]\n";
-    ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
     horaInicio = leerEntero("   Ingrese hora actual: ", 0, 23);
+}
+
+void SimuladorLluvia::editarParametros() {
+    ConsolaVisual::fijarColor(ConsolaVisual::CIAN);
+    cout << "\n--- EDITANDO EVALUACIÓN HIDROLÓGICA [ID #" << idSimulacion << " - " << localidad << "] ---\n";
+    ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
+    cout << "Valores actuales -> Suelo: " << suelos[tipoSuelo].nombre
+         << " | Relieve: " << relieves[tipoRelieve].nombre
+         << " | Humedad: " << humedad << "% | Nubes: " << nubosidad << "%\n\n";
+
+    localidad = leerTextoNoVacio("Nueva localidad o sector: ");
+    tipoSuelo = leerEntero("Nuevo suelo (1=Arenoso, 2=Agrícola, 3=Arcilloso, 4=Urbano): ", 1, 4) - 1;
+    tipoRelieve = leerEntero("Nuevo relieve (1=Colina, 2=Ladera, 3=Plano, 4=Cuenca Baja): ", 1, 4) - 1;
+    humedad = leerEntero("Nueva humedad % (10 a 100): ", 10, 100);
+    nubosidad = leerEntero("Nueva nubosidad % (0 a 100): ", 0, 100);
+    horaInicio = leerEntero("Nueva hora inicio (0 a 23): ", 0, 23);
+    recalcularSilencioso();
 }
 
 void SimuladorLluvia::construirPerfilTopografico() {
@@ -109,7 +138,7 @@ void SimuladorLluvia::construirPerfilTopografico() {
     }
 }
 
-void SimuladorLluvia::calcularEscenario() {
+void SimuladorLluvia::recalcularSilencioso() {
     probLluvia = static_cast<int>(humedad * 0.50 + nubosidad * 0.50);
     if (probLluvia > 99) probLluvia = 99;
     if (probLluvia < 5) probLluvia = 5;
@@ -129,7 +158,7 @@ void SimuladorLluvia::calcularEscenario() {
     }
 
     double factorRelieve = (tipoRelieve == 3) ? 1.50 : (tipoRelieve == 2) ? 1.15 : (tipoRelieve == 1) ? 1.00 : 0.65;
-    double indiceInundacion = (nivelLluvia / 3.0) * (1.20 - suelos[tipoSuelo].absorcionPorHora) * factorRelieve;
+    indiceInundacion = (nivelLluvia / 3.0) * (1.20 - suelos[tipoSuelo].absorcionPorHora) * factorRelieve;
 
     construirPerfilTopografico();
     casaInundada = false;
@@ -138,31 +167,45 @@ void SimuladorLluvia::calcularEscenario() {
         ((nivelLluvia >= 2 && (tipoSuelo == 1 || tipoSuelo == 2 || tipoSuelo == 3)) || nivelLluvia == 3);
 
     if (nivelLluvia == 0) {
+        nivelRiesgo = 0;
         diagnostico = "SIN RIESGO HÍDRICO: Precipitación mínima o nula; terreno seco.";
     } else if (alertaEscorrentiaLadera) {
+        nivelRiesgo = 3;
         diagnostico = "PELIGRO DE ESCORRENTÍA / HUAICO: Corrientes rápidas bajando por la pendiente.";
     } else if (indiceInundacion >= 0.72) {
+        nivelRiesgo = 3;
         diagnostico = "RIESGO CRÍTICO DE INUNDACIÓN: El suelo y relieve acumularán agua en su vivienda.";
     } else if (indiceInundacion >= 0.42) {
+        nivelRiesgo = 2;
         diagnostico = "PRECAUCIÓN POR ANIEGOS: Lluvia significativa con encharcamiento parcial.";
     } else {
+        nivelRiesgo = 1;
         diagnostico = "DRENAJE FAVORABLE: La pendiente o filtración del suelo evitan inundación.";
     }
 
+    indicePrincipal = probLluvia;
+}
+
+void SimuladorLluvia::calcularEscenario() {
+    recalcularSilencioso();
+
     ConsolaVisual::limpiarPantalla();
     ConsolaVisual::fijarColor(ConsolaVisual::BLANCO);
-    cout << "=== BOLETÍN HIDROMETEOROLÓGICO PREVIO ===\n\n";
+    cout << "=== BOLETÍN HIDROMETEOROLÓGICO PREVIO: " << localidad << " ===\n\n";
     ConsolaVisual::fijarColor(ConsolaVisual::CIAN);
     cout << "  Probabilidad de lluvia : " << probLluvia << "% (" << textoIntensidadLluvia << ")\n";
     cout << "  Tipo de suelo          : " << suelos[tipoSuelo].nombre << "\n";
     cout << "  Relieve configurado    : " << relieves[tipoRelieve].nombre << "\n";
-    ConsolaVisual::fijarColor((indiceInundacion >= 0.72 || alertaEscorrentiaLadera) ? ConsolaVisual::ROJO : ConsolaVisual::AMARILLO);
+    ConsolaVisual::fijarColor(nivelRiesgo >= 3 ? ConsolaVisual::ROJO : ConsolaVisual::AMARILLO);
     cout << "  Aviso previo           : " << diagnostico << "\n";
     ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
-    esperarEnter();
+    esperarEnter("\nPresione ENTER para iniciar la animación en matriz...");
 }
 
 void SimuladorLluvia::simularEnMatriz() {
+    construirPerfilTopografico();
+    casaInundada = false;
+
     ConsolaVisual::limpiarPantalla();
     ConsolaVisual::ocultarCursor(true);
 
@@ -208,7 +251,10 @@ void SimuladorLluvia::simularEnMatriz() {
         }
 
         int laminaAguaCasa = aguaAcumulada[colCasa] / 2;
-        if (laminaAguaCasa >= 2) casaInundada = true;
+        if (laminaAguaCasa >= 2) {
+            casaInundada = true;
+            nivelRiesgo = 3;
+        }
 
         for (int i = 0; i < filas; ++i)
             for (int j = 0; j < columnas; ++j)
@@ -253,11 +299,11 @@ void SimuladorLluvia::simularEnMatriz() {
         ConsolaVisual::moverCursorInicio();
         ConsolaVisual::fijarColor(ConsolaVisual::BLANCO);
         cout << "=====================================================================\n";
-        cout << "  SIMULACIÓN HIDROLÓGICA POR RELIEVE  |  HORA: ";
+        cout << "  SIMULACIÓN HIDROLÓGICA (" << localidad << ") | HORA: ";
         ConsolaVisual::fijarColor(ConsolaVisual::CIAN);
         cout << formatearHora(horaActual);
         ConsolaVisual::fijarColor(ConsolaVisual::BLANCO);
-        cout << "  (+" << h << "h de " << horasSimular << "h)   \n";
+        cout << " (+" << h << "h/" << horasSimular << "h)  \n";
         cout << "=====================================================================\n";
 
         ConsolaVisual::fijarColor(ConsolaVisual::CIAN);
@@ -307,16 +353,16 @@ void SimuladorLluvia::simularEnMatriz() {
         ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
         cout << "  Leyenda: [H] Vivienda Segura  [!] Inundada  # Terreno  ~ Charco  W Inundación\n";
 
-        ConsolaVisual::pausarMs(650);
+        ConsolaVisual::pausarMs(550);
     }
 
     ConsolaVisual::ocultarCursor(false);
 }
 
-void SimuladorLluvia::mostrarRecomendaciones() {
+void SimuladorLluvia::mostrarRecomendaciones() const {
     ConsolaVisual::fijarColor(ConsolaVisual::BLANCO);
     cout << "\n=====================================================================\n";
-    cout << "  DICTAMEN FINAL DE INUNDACIÓN Y RECOMENDACIONES\n";
+    cout << "  DICTAMEN FINAL DE INUNDACIÓN PARA: " << localidad << "\n";
     cout << "=====================================================================\n";
     if (casaInundada) {
         ConsolaVisual::fijarColor(ConsolaVisual::ROJO);
@@ -337,4 +383,30 @@ void SimuladorLluvia::mostrarRecomendaciones() {
         cout << "  [SIN RIESGO] Su vivienda permanece segura y seca frente a este escenario.\n";
     }
     ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
+}
+
+string SimuladorLluvia::serializarArchivo() const {
+    ostringstream ss;
+    ss << "LLUVIA|" << idSimulacion << "|" << localidad << "|"
+       << tipoSuelo << "|" << tipoRelieve << "|" << humedad << "|"
+       << nubosidad << "|" << horaInicio;
+    return ss.str();
+}
+
+string SimuladorLluvia::obtenerResumenDetalle() const {
+    ostringstream ss;
+    ss << "Prob. Lluvia: " << probLluvia << "% | " << relieves[tipoRelieve].nombre;
+    return ss.str();
+}
+
+SimuladorLluvia* SimuladorLluvia::deserializar(const vector<string>& tokens) {
+    if (tokens.size() < 8) return NULL;
+    int id = textoAEntero(tokens[1]);
+    string loc = tokens[2];
+    int suelo = textoAEntero(tokens[3]);
+    int relieve = textoAEntero(tokens[4]);
+    int hum = textoAEntero(tokens[5]);
+    int nub = textoAEntero(tokens[6]);
+    int hIni = textoAEntero(tokens[7]);
+    return new SimuladorLluvia(id, loc, suelo, relieve, hum, nub, hIni);
 }
