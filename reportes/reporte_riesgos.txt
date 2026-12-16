@@ -1,0 +1,24 @@
+=====================================================================================
+     REPORTE CONSOLIDADO DE GESTIÓN DE RIESGOS AMBIENTALES Y DESASTRES NATURALES     
+=====================================================================================
+
+RESUMEN ESTADÍSTICO:
+  - Total de evaluaciones registradas : 3
+  - Evaluaciones de Calor / UV        : 1
+  - Evaluaciones de Lluvia / Huaico   : 1
+  - Evaluaciones Sísmicas             : 1
+  - Alertas de Nivel CRÍTICO          : 2
+
+DETALLE DE ZONAS EVALUADAS:
+-------------------------------------------------------------------------------------
+[ID #1]   Tacna Centro         | CALOR  | Riesgo: ALTO     | T.Máx: 29.7°C | UV: 10.3 (Costa / Zona Árida)
+   -> Diagnóstico: CLIMA CÁLIDO / RADIACIÓN SOLAR ALTA: Se recomienda hidratación y bloqueador.
+
+[ID #2]   Alto de la Alianza   | LLUVIA | Riesgo: CRITICO  | Prob. Lluvia: 83% | Ladera / Pendiente Inclinada
+   -> Diagnóstico: PELIGRO DE ESCORRENTÍA / HUAICO: Corrientes rápidas bajando por la pendiente.
+
+[ID #3]   Gregorio Albarracin  | SISMO  | Riesgo: CRITICO  | Mag: 7.2 Mw | Mercalli: 10/X (35.0 km)
+   -> Diagnóstico: TERREMOTO DESTRUCTIVO: Epicentro cercano/superficial y alta aceleración del suelo.
+
+=====================================================================================
+Archivo generado automáticamente por el Sistema de Simulación de Desastres (UNJBG).
