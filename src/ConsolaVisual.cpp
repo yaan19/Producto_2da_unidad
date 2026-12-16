@@ -84,7 +84,7 @@ int leerEntero(const string& mensaje, int minVal, int maxVal) {
             return valor;
         }
         ConsolaVisual::fijarColor(ConsolaVisual::ROJO);
-        cout << "  [!] Valor inválido. Ingrese un número entre " << minVal << " y " << maxVal << ".\n";
+        cout << "  [!] Valor invÃ¡lido. Ingrese un nÃºmero entre " << minVal << " y " << maxVal << ".\n";
         ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
         cin.clear();
         cin.ignore(1000, '\n');
@@ -100,7 +100,7 @@ double leerDecimal(const string& mensaje, double minVal, double maxVal) {
             return valor;
         }
         ConsolaVisual::fijarColor(ConsolaVisual::ROJO);
-        cout << "  [!] Número inválido. Ingrese un valor entre " << minVal << " y " << maxVal << ".\n";
+        cout << "  [!] NÃºmero invÃ¡lido. Ingrese un valor entre " << minVal << " y " << maxVal << ".\n";
         ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
         cin.clear();
         cin.ignore(1000, '\n');
@@ -122,7 +122,7 @@ string leerTextoNoVacio(const string& mensaje) {
             return texto;
         }
         ConsolaVisual::fijarColor(ConsolaVisual::ROJO);
-        cout << "  [!] El texto no puede estar vacío.\n";
+        cout << "  [!] El texto no puede estar vacÃ­o.\n";
         ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
     }
 }
@@ -140,7 +140,7 @@ bool leerConfirmacionSN(const string& mensaje) {
             if (entrada == "n" || entrada == "N") return false;
         }
         ConsolaVisual::fijarColor(ConsolaVisual::ROJO);
-        cout << "  [!] Respuesta inválida. Ingrese 's' (Sí) o 'n' (No).\n";
+        cout << "  [!] Respuesta invÃ¡lida. Ingrese 's' (SÃ­) o 'n' (No).\n";
         ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
     }
 }
