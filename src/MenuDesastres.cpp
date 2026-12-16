@@ -11,7 +11,7 @@ void MenuDesastres::mostrarPantallaInicio() const {
     ConsolaVisual::fijarColor(ConsolaVisual::CIAN);
     cout << "=========================================================================\n";
     ConsolaVisual::fijarColor(ConsolaVisual::BLANCO);
-    cout << "               SISTEMA DE GESTIÓN DE RIESGOS DE DESASTRES                \n";
+    cout << "               SISTEMA DE GESTIÃ“N DE RIESGOS DE DESASTRES                \n";
     ConsolaVisual::fijarColor(ConsolaVisual::CIAN);
     cout << "=========================================================================\n";
     ConsolaVisual::fijarColor(ConsolaVisual::GRIS_OSCURO);
@@ -19,14 +19,14 @@ void MenuDesastres::mostrarPantallaInicio() const {
          << " (" << gestor.getRutaArchivoDatos() << ")\n\n";
 
     ConsolaVisual::fijarColor(ConsolaVisual::AMARILLO);
-    cout << "    [1] Registrar nueva evaluación y simular en matriz\n";
+    cout << "    [1] Registrar nueva evaluaciÃ³n y simular en matriz\n";
     ConsolaVisual::fijarColor(ConsolaVisual::CIAN);
     cout << "    [2] Consultar / Listar todas las evaluaciones guardadas\n";
-    cout << "    [3] Buscar evaluaciones (por ID, localidad o fenómeno)\n";
+    cout << "    [3] Buscar evaluaciones (por ID, localidad o fenÃ³meno)\n";
     ConsolaVisual::fijarColor(ConsolaVisual::VERDE);
-    cout << "    [4] Reproducir animación en matriz de un registro guardado\n";
+    cout << "    [4] Reproducir animaciÃ³n en matriz de un registro guardado\n";
     ConsolaVisual::fijarColor(ConsolaVisual::BLANCO);
-    cout << "    [5] Modificar parámetros de un registro existente\n";
+    cout << "    [5] Modificar parÃ¡metros de un registro existente\n";
     ConsolaVisual::fijarColor(ConsolaVisual::ROJO);
     cout << "    [6] Eliminar un registro\n";
     ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
@@ -42,19 +42,19 @@ void MenuDesastres::flujoNuevaSimulacion() {
     ConsolaVisual::limpiarPantalla();
     ConsolaVisual::fijarColor(ConsolaVisual::BLANCO);
     cout << "=========================================================================\n";
-    cout << "  SELECCIONE EL FENÓMENO AMBIENTAL A EVALUAR Y SIMULAR\n";
+    cout << "  SELECCIONE EL FENÃ“MENO AMBIENTAL A EVALUAR Y SIMULAR\n";
     cout << "=========================================================================\n\n";
 
     ConsolaVisual::fijarColor(ConsolaVisual::AMARILLO);
-    cout << "    [1] CALOR EXTREMO Y RADIACIÓN SOLAR\n";
+    cout << "    [1] CALOR EXTREMO Y RADIACIÃ“N SOLAR\n";
     ConsolaVisual::fijarColor(ConsolaVisual::CIAN);
     cout << "    [2] LLUVIAS EXTREMAS E INUNDACIONES\n";
     ConsolaVisual::fijarColor(ConsolaVisual::ROJO);
-    cout << "    [3] MOVIMIENTOS TELÚRICOS / TERREMOTOS\n";
+    cout << "    [3] MOVIMIENTOS TELÃšRICOS / TERREMOTOS\n";
     ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
-    cout << "    [0] Volver al menú principal\n\n";
+    cout << "    [0] Volver al menÃº principal\n\n";
 
-    int tipo = leerEntero("  Seleccione tipo de fenómeno (0-3): ", 0, 3);
+    int tipo = leerEntero("  Seleccione tipo de fenÃ³meno (0-3): ", 0, 3);
     if (tipo == 0) return;
 
     ConsolaVisual::limpiarPantalla();
@@ -72,11 +72,11 @@ void MenuDesastres::flujoNuevaSimulacion() {
 
         if (gestor.registrarSimulacion(simulador)) {
             ConsolaVisual::fijarColor(ConsolaVisual::VERDE);
-            cout << "\n  [OK] Evaluación guardada permanentemente en '"
+            cout << "\n  [OK] EvaluaciÃ³n guardada permanentemente en '"
                  << gestor.getRutaArchivoDatos() << "'.\n";
             ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
         }
-        esperarEnter("\nPresione ENTER para volver al menú principal...");
+        esperarEnter("\nPresione ENTER para volver al menÃº principal...");
     }
 }
 
@@ -86,7 +86,7 @@ void MenuDesastres::iniciar() {
     while (opcion != 0) {
         ConsolaVisual::limpiarPantalla();
         mostrarPantallaInicio();
-        opcion = leerEntero("  Ingrese su opción (0-8): ", 0, 8);
+        opcion = leerEntero("  Ingrese su opciÃ³n (0-8): ", 0, 8);
 
         if (opcion == 0) {
             gestor.guardarEnArchivo();
@@ -101,7 +101,7 @@ void MenuDesastres::iniciar() {
 
             case 2:
                 gestor.listarSimulaciones();
-                esperarEnter("\nPresione ENTER para volver al menú principal...");
+                esperarEnter("\nPresione ENTER para volver al menÃº principal...");
                 break;
 
             case 3:
@@ -111,22 +111,22 @@ void MenuDesastres::iniciar() {
             case 4: {
                 gestor.listarSimulaciones();
                 if (gestor.getCantidadRegistros() == 0) {
-                    esperarEnter("\nPresione ENTER para volver al menú principal...");
+                    esperarEnter("\nPresione ENTER para volver al menÃº principal...");
                     break;
                 }
                 while (true) {
-                    int id = leerEntero("\nIngrese el ID del registro a simular en matriz (0 para volver al menú): ", 0, 9999);
+                    int id = leerEntero("\nIngrese el ID del registro a simular en matriz (0 para volver al menÃº): ", 0, 9999);
                     if (id == 0) break;
 
                     if (gestor.existeId(id)) {
                         gestor.reproducirAnimacionPorId(id);
-                        esperarEnter("\nPresione ENTER para volver al menú principal...");
+                        esperarEnter("\nPresione ENTER para volver al menÃº principal...");
                         break;
                     } else {
                         ConsolaVisual::fijarColor(ConsolaVisual::ROJO);
-                        cout << "  [!] No existe ningún registro con ID #" << id << ".\n";
+                        cout << "  [!] No existe ningÃºn registro con ID #" << id << ".\n";
                         ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
-                        if (!leerConfirmacionSN("  ¿Desea volver a intentarlo? (s = reintentar / n = volver al menú): ")) {
+                        if (!leerConfirmacionSN("  Â¿Desea volver a intentarlo? (s = reintentar / n = volver al menÃº): ")) {
                             break;
                         }
                     }
@@ -137,22 +137,22 @@ void MenuDesastres::iniciar() {
             case 5: {
                 gestor.listarSimulaciones();
                 if (gestor.getCantidadRegistros() == 0) {
-                    esperarEnter("\nPresione ENTER para volver al menú principal...");
+                    esperarEnter("\nPresione ENTER para volver al menÃº principal...");
                     break;
                 }
                 while (true) {
-                    int id = leerEntero("\nIngrese el ID del registro a modificar (0 para volver al menú): ", 0, 9999);
+                    int id = leerEntero("\nIngrese el ID del registro a modificar (0 para volver al menÃº): ", 0, 9999);
                     if (id == 0) break;
 
                     if (gestor.existeId(id)) {
                         gestor.modificarSimulacion(id);
-                        esperarEnter("\nPresione ENTER para volver al menú principal...");
+                        esperarEnter("\nPresione ENTER para volver al menÃº principal...");
                         break;
                     } else {
                         ConsolaVisual::fijarColor(ConsolaVisual::ROJO);
-                        cout << "  [!] No existe ningún registro con ID #" << id << ".\n";
+                        cout << "  [!] No existe ningÃºn registro con ID #" << id << ".\n";
                         ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
-                        if (!leerConfirmacionSN("  ¿Desea volver a intentarlo? (s = reintentar / n = volver al menú): ")) {
+                        if (!leerConfirmacionSN("  Â¿Desea volver a intentarlo? (s = reintentar / n = volver al menÃº): ")) {
                             break;
                         }
                     }
@@ -163,22 +163,22 @@ void MenuDesastres::iniciar() {
             case 6: {
                 gestor.listarSimulaciones();
                 if (gestor.getCantidadRegistros() == 0) {
-                    esperarEnter("\nPresione ENTER para volver al menú principal...");
+                    esperarEnter("\nPresione ENTER para volver al menÃº principal...");
                     break;
                 }
                 while (true) {
-                    int id = leerEntero("\nIngrese el ID del registro a eliminar (0 para volver al menú): ", 0, 9999);
+                    int id = leerEntero("\nIngrese el ID del registro a eliminar (0 para volver al menÃº): ", 0, 9999);
                     if (id == 0) break;
 
                     if (gestor.existeId(id)) {
                         gestor.eliminarSimulacion(id);
-                        esperarEnter("\nPresione ENTER para volver al menú principal...");
+                        esperarEnter("\nPresione ENTER para volver al menÃº principal...");
                         break;
                     } else {
                         ConsolaVisual::fijarColor(ConsolaVisual::ROJO);
-                        cout << "  [!] No existe ningún registro con ID #" << id << ".\n";
+                        cout << "  [!] No existe ningÃºn registro con ID #" << id << ".\n";
                         ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
-                        if (!leerConfirmacionSN("  ¿Desea volver a intentarlo? (s = reintentar / n = volver al menú): ")) {
+                        if (!leerConfirmacionSN("  Â¿Desea volver a intentarlo? (s = reintentar / n = volver al menÃº): ")) {
                             break;
                         }
                     }
@@ -188,9 +188,9 @@ void MenuDesastres::iniciar() {
 
             case 7: {
                 cout << "Ordenar registros guardados por:\n";
-                cout << "  1. Nivel de Riesgo / Severidad (Crítico a Bajo)\n";
-                cout << "  2. Nombre de Localidad (Alfabético A-Z)\n";
-                cout << "  0. Volver al menú principal\n";
+                cout << "  1. Nivel de Riesgo / Severidad (CrÃ­tico a Bajo)\n";
+                cout << "  2. Nombre de Localidad (AlfabÃ©tico A-Z)\n";
+                cout << "  0. Volver al menÃº principal\n";
                 int crit = leerEntero("Seleccione criterio (0-2): ", 0, 2);
                 if (crit == 0) break;
 
@@ -198,7 +198,7 @@ void MenuDesastres::iniciar() {
                 else gestor.ordenarPorLocalidad();
                 cout << "\n";
                 gestor.listarSimulaciones();
-                esperarEnter("\nPresione ENTER para volver al menú principal...");
+                esperarEnter("\nPresione ENTER para volver al menÃº principal...");
                 break;
             }
 
@@ -215,7 +215,7 @@ void MenuDesastres::iniciar() {
                     cout << "  [!] Error al generar el archivo de reporte.\n";
                     ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
                 }
-                esperarEnter("\nPresione ENTER para volver al menú principal...");
+                esperarEnter("\nPresione ENTER para volver al menÃº principal...");
                 break;
             }
         }
@@ -224,7 +224,7 @@ void MenuDesastres::iniciar() {
     ConsolaVisual::limpiarPantalla();
     ConsolaVisual::fijarColor(ConsolaVisual::CIAN);
     cout << "=========================================================================\n";
-    cout << "   Datos guardados. Gracias por usar el Sistema de Gestión de Riesgos.   \n";
+    cout << "   Datos guardados. Gracias por usar el Sistema de GestiÃ³n de Riesgos.   \n";
     cout << "=========================================================================\n";
     ConsolaVisual::fijarColor(ConsolaVisual::GRIS_CLARO);
 }
