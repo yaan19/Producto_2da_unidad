@@ -9,8 +9,8 @@ El sistema permite evaluar, simular visualmente en matriz y gestionar escenarios
 ## Integrantes del Equipo
 
 * **Yaan Patrick Caceres Lopez** — GitHub: `@yaan19`
-* **Adrián (Apellidos)** — GitHub: `@usuario_adrian`
-* **José (Apellidos)** — GitHub: `@usuario_jose`
+* **Adrián Luis Mamani Quispe** — GitHub: `@almamaniqu-stack`
+* **José Alonso Nina Arocutipa** — GitHub: `@jninaa`
 
 ---
 
