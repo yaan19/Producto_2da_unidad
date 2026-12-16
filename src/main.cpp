@@ -10,10 +10,10 @@ int main() {
 
     string raiz = obtenerRutaRaizProyecto();
 
-    // ComposiciÛn: GestorRiesgos carga autom·ticamente "data/simulaciones.txt" en la raÌz del repo
+    // Composici√≥n: GestorRiesgos carga autom√°ticamente "data/simulaciones.txt" en la ra√≠z del repo
     GestorRiesgos gestor(raiz + "data/simulaciones.txt", raiz + "reportes/reporte_riesgos.txt");
 
-    // AsociaciÛn: MenuDesastres opera sobre el gestor
+    // Asociaci√≥n: MenuDesastres opera sobre el gestor
     MenuDesastres menu(gestor);
     menu.iniciar();
 
